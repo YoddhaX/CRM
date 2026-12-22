@@ -37,10 +37,11 @@ describe("Page requests stay inside the install path", () => {
 
     const waitForQuiet = (quietMs = 300, timeoutMs = 3000) => {
         cy.then(() => {
-            const deadline = Date.now() + timeoutMs;
+            const startedAt = Date.now();
             const check = () => {
                 const quiet = seen.inFlight === 0 && Date.now() - seen.lastStarted >= quietMs;
-                if (quiet || Date.now() >= deadline) {
+                const timedOut = Date.now() - startedAt >= timeoutMs;
+                if (quiet || timedOut) {
                     return;
                 }
                 return cy.wait(50, { log: false }).then(check);
