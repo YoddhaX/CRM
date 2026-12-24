@@ -2,7 +2,7 @@
 #
 # FrankenPHP bundles Caddy and PHP in a single binary, so no separate
 # web server container is needed. Use this image with the Caddyfile in
-# docker/frankenphp/Caddyfile.
+# docker/examples/frankenphp/Caddyfile.
 #
 # Build:
 #   docker build -f Dockerfile.churchcrm-frankenphp -t churchcrm/crm:frankenphp .
@@ -61,7 +61,7 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
 RUN groupadd -r www && useradd -r -g www www
 
 # Copy the Caddyfile that routes ChurchCRM's Slim sub-applications correctly
-COPY ./frankenphp/Caddyfile /etc/caddy/Caddyfile
+COPY ./examples/frankenphp/Caddyfile /etc/caddy/Caddyfile
 
 
 # Production stage - minimal runtime

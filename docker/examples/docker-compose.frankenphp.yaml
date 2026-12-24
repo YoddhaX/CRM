@@ -8,11 +8,12 @@
 #
 # QUICK START
 # -----------
-#   1. Copy this file and docker/frankenphp/Caddyfile to your deployment directory.
+#   1. Run from the docker/ directory (or copy this file,
+#      examples/frankenphp/Caddyfile, and Dockerfile.churchcrm-frankenphp).
 #   2. Copy docker/Config.php to Include/Config.php in your ChurchCRM source tree
 #      and set the database connection details to match the values below.
 #   3. Set MYSQL_ROOT_PASSWORD and MYSQL_PASSWORD to strong secrets.
-#   4. Run: docker compose -f docker-compose.frankenphp.yaml up -d
+#   4. Run: docker compose -f examples/docker-compose.frankenphp.yaml up -d
 #   5. Visit http://localhost/ - you will be redirected to the setup wizard on
 #      first run (no database tables) or to the login page after installation.
 #
@@ -38,7 +39,7 @@ services:
 
   churchcrm:
     build:
-      context: .
+      context: ..
       dockerfile: Dockerfile.churchcrm-frankenphp
       target: prod
     image: churchcrm/crm:frankenphp
