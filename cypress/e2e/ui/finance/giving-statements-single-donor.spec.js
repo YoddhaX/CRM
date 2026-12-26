@@ -136,6 +136,13 @@ describe("Giving statements single donor across families (#13439)", () => {
                 familyB = id;
                 return recordGift(personId, familyA, 45, "2025-04-10");
             })
+            .then(() => {
+                // Move donor into Family B before recording the second gift under Family B.
+                cy.visit(`/people/person/${personId}/edit`);
+                cy.tomSelectByValue("#familyId", String(familyB));
+                cy.get('button[name="PersonSubmit"]').click();
+                cy.location("pathname").should("include", `/people/view/${personId}`);
+            })
             .then(() => recordGift(personId, familyB, 55, "2025-08-10"))
             .then(() => {
                 // Mark the donor deceased through the person editor form.
@@ -152,6 +159,7 @@ describe("Giving statements single donor across families (#13439)", () => {
                         expect(resp.body).to.include("45.00");
                         expect(resp.body).to.include("55.00");
                         expect(resp.body).to.include(donorLast);
+                        expect(resp.body).to.not.include(`Head${suffix}`);
                     });
             });
     });
