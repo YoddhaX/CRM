@@ -90,6 +90,16 @@ if ($_idx_isWebRoot && !AuthenticationManager::validateUserSessionIsActive(false
     });
 }
 
+// Capture unknown non-asset paths for signed-out visitors before ensureAuthentication() redirects to sign-in.
+if (
+    !$_idx_isWebRoot
+    && $_idx_safeShortPath === null
+    && !in_array(strtolower(pathinfo($shortName, PATHINFO_EXTENSION)), ['js', 'css'], true)
+    && !AuthenticationManager::validateUserSessionIsActive(false)
+) {
+    TelemetryService::captureNotFound('/' . $shortName, (string) ($_SERVER['HTTP_REFERER'] ?? ''));
+}
+
 // Only a real page is remembered for after sign-in.
 AuthenticationManager::ensureAuthentication($_idx_safeShortPath !== null);
 
