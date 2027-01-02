@@ -57,4 +57,24 @@ describe("Calendar move and resize confirmation", () => {
             }
         });
     }
+
+    it("preserves church wall-clock time across a browser spring-forward DST gap", () => {
+        cy.useBrowserTimeZone("America/New_York");
+        cy.visit("event/calendars");
+        cy.get("#calendar [data-date]", { timeout: 20000 }).should("exist");
+
+        cy.window().then((win) => {
+            const calendar = win.CRM.fullcalendar;
+            win.CRM.calendarJSArgs.sTimeZone = "UTC";
+            win.CRM.systemConfigs.sDateTimeFormat = "MM/DD/YYYY h:mm a";
+            win.moveEventModal.handleEventDrop({
+                oldEvent: addEvent(calendar, "2030-03-09T02:30:00", "2030-03-09T03:30:00"),
+                event: addEvent(calendar, "2030-03-10T02:30:00", "2030-03-10T03:30:00"),
+                revert: () => {},
+            });
+        });
+
+        cy.get(".bootbox").contains(/3\/9\/2030, 2:30\sAM/).should("be.visible");
+        cy.get(".bootbox").contains(/3\/10\/2030, 2:30\sAM/).should("be.visible");
+    });
 });

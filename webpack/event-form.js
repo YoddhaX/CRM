@@ -136,21 +136,25 @@ function formatDateForDisplay(value, allDay) {
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
   if (!m) return s;
   const [, y, mo, d, hh, mi] = m;
-  const localDate = new Date(
-    parseInt(y, 10),
-    parseInt(mo, 10) - 1,
-    parseInt(d, 10),
-    hh ? parseInt(hh, 10) : 0,
-    mi ? parseInt(mi, 10) : 0,
+  const utcDate = new Date(
+    Date.UTC(
+      parseInt(y, 10),
+      parseInt(mo, 10) - 1,
+      parseInt(d, 10),
+      hh ? parseInt(hh, 10) : 0,
+      mi ? parseInt(mi, 10) : 0,
+    ),
   );
   if (allDay || hh === undefined) {
-    return localDate.toLocaleDateString(appLocale(), {
+    return utcDate.toLocaleDateString(appLocale(), {
+      timeZone: "UTC",
       year: "numeric",
       month: "long",
       day: "numeric",
     });
   }
-  return localDate.toLocaleString(appLocale(), {
+  return utcDate.toLocaleString(appLocale(), {
+    timeZone: "UTC",
     year: "numeric",
     month: "long",
     day: "numeric",

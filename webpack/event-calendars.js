@@ -74,6 +74,30 @@ window.moveEventModal = {
   // (it arrives in moment syntax, where "H" is the 24 hour token).
   formatChurchDate: (date, dateString, allDay) => {
     if (allDay && dateString) return new Date(dateString).toLocaleDateString(appLocale(), { timeZone: "UTC" });
+    if (typeof dateString === "string" && !/Z$/.test(dateString)) {
+      const m = dateString.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+      if (m) {
+        const [, y, mo, d, hh, mi] = m;
+        const utcDate = new Date(
+          Date.UTC(
+            parseInt(y, 10),
+            parseInt(mo, 10) - 1,
+            parseInt(d, 10),
+            hh ? parseInt(hh, 10) : 0,
+            mi ? parseInt(mi, 10) : 0,
+          ),
+        );
+        return new Intl.DateTimeFormat(appLocale(), {
+          timeZone: "UTC",
+          year: "numeric",
+          month: "numeric",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hourCycle: window.CRM.systemConfigs?.sDateTimeFormat?.includes("H") ? "h23" : "h12",
+        }).format(utcDate);
+      }
+    }
     if (!(date instanceof Date)) return dateString;
     return new Intl.DateTimeFormat(appLocale(), {
       timeZone: window.CRM.calendarJSArgs.sTimeZone || undefined,
