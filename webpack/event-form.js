@@ -136,27 +136,50 @@ function formatDateForDisplay(value, allDay) {
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
   if (!m) return s;
   const [, y, mo, d, hh, mi] = m;
-  const localDate = new Date(
-    parseInt(y, 10),
-    parseInt(mo, 10) - 1,
-    parseInt(d, 10),
-    hh ? parseInt(hh, 10) : 0,
-    mi ? parseInt(mi, 10) : 0,
+  const utcDate = new Date(
+    Date.UTC(
+      parseInt(y, 10),
+      parseInt(mo, 10) - 1,
+      parseInt(d, 10),
+      hh ? parseInt(hh, 10) : 0,
+      mi ? parseInt(mi, 10) : 0,
+    ),
   );
-  if (allDay || hh === undefined) {
-    return localDate.toLocaleDateString(appLocale(), {
+  const longFmt = window.CRM?.systemConfigs?.sDateFormatLong;
+  let dateStr;
+  if (longFmt) {
+    const monthName = new Intl.DateTimeFormat(appLocale(), {
+      timeZone: "UTC",
+      month: "long",
+    }).format(utcDate);
+    dateStr = longFmt.replace(/\\.|[djmnFMY]/g, (tok) => {
+      if (tok.startsWith("\\")) return tok.slice(1);
+      if (tok === "d") return d;
+      if (tok === "j") return String(parseInt(d, 10));
+      if (tok === "m" || tok === "n" || tok === "F" || tok === "M") return monthName;
+      if (tok === "Y") return y;
+      return tok;
+    });
+  } else {
+    dateStr = utcDate.toLocaleDateString(appLocale(), {
+      timeZone: "UTC",
       year: "numeric",
       month: "long",
       day: "numeric",
     });
   }
-  return localDate.toLocaleString(appLocale(), {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
+  if (allDay || hh === undefined) {
+    return dateStr;
+  }
+  const dtFmt = (window.CRM?.systemConfigs?.sDateTimeFormat || "").replace(/\\./g, "");
+  const is24h = /[HG]/.test(dtFmt);
+  const timeStr = new Intl.DateTimeFormat(appLocale(), {
+    timeZone: "UTC",
     hour: "2-digit",
     minute: "2-digit",
-  });
+    hourCycle: is24h ? "h23" : "h12",
+  }).format(utcDate);
+  return `${dateStr} ${timeStr}`;
 }
 
 export function isAllDay(event) {
